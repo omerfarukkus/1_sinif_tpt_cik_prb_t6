@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematik Testi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #2c5530, #1a3d1f);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: #2d4a2d;
+            border: 8px solid #8B4513;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chalkboard {
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120,119,108,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120,119,108,0.2) 0%, transparent 50%),
+                #2d4a2d;
+            padding: 30px;
+            min-height: 500px;
+            position: relative;
+        }
+
+        .chalkboard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255,255,255,0.03) 2px,
+                    rgba(255,255,255,0.03) 4px
+                );
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .lives {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .heart {
+            width: 25px;
+            height: 25px;
+            color: #ff4757;
+            font-size: 20px;
+        }
+
+        .heart.lost {
+            color: #555;
+        }
+
+        .progress {
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .question-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .question {
+            color: #fff;
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            grid-template-columns: 1fr;
+        }
+
+        .option {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Quicksand', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:nth-child(1) {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+        }
+
+        .option:nth-child(2) {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        }
+
+        .option:nth-child(3) {
+            background: linear-gradient(135deg, #45b7d1, #3498db);
+        }
+
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .option:active {
+            transform: translateY(-1px);
+        }
+
+        .option.correct {
+            background: linear-gradient(135deg, #2ecc71, #27ae60) !important;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .option.wrong {
+            background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
+            animation: wrongShake 0.6s ease;
+        }
+
+        .option:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            min-height: 30px;
+        }
+
+        .feedback.correct {
+            color: #2ecc71;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .feedback.wrong {
+            color: #e74c3c;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .result-container {
+            text-align: center;
+            color: #fff;
+        }
+
+        .final-score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .star {
+            font-size: 3rem;
+            color: #555;
+            transition: all 0.3s ease;
+        }
+
+        .star.filled {
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            animation: starGlow 1s ease-in-out;
+        }
+
+        @keyframes starGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .result-message {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Quicksand', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-container {
+                margin: 10px;
+            }
+            
+            .chalkboard {
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 1.5rem;
+            }
+            
+            .question {
+                font-size: 1.1rem;
+            }
+            
+            .option {
+                padding: 12px 15px;
+                font-size: 1rem;
+            }
+            
+            .stats {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .final-score {
+                font-size: 2rem;
+            }
+            
+            .stars .star {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="chalkboard">
+            <div class="header">
+                <h1 class="title">🧮 Matematik Testi</h1>
+                <div class="stats">
+                    <div class="lives">
+                        <span style="color: #fff; margin-right: 10px;">Canlar:</span>
+                        <span class="heart">❤️</span>
+                        <span class="heart">❤️</span>
+                        <span class="heart">❤️</span>
+                        <span class="heart">❤️</span>
+                    </div>
+                    <div class="progress">Soru: <span id="current-question">1</span>/12</div>
+                </div>
+            </div>
+
+            <div id="quiz-content">
+                <div class="question-container">
+                    <div class="question" id="question-text"></div>
+                    <div class="options" id="options-container"></div>
+                </div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+
+            <div id="result-container" class="result-container hidden">
+                <div class="final-score">Test Tamamlandı!</div>
+                <div class="stars">
+                    <span class="star">⭐</span>
+                    <span class="star">⭐</span>
+                    <span class="star">⭐</span>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div style="color: #fff; font-size: 1.1rem; margin-bottom: 20px;">
+                    Doğru: <span id="correct-count">0</span>/12 | 
+                    Yanlış: <span id="wrong-count">0</span>/12
+                </div>
+                <button class="restart-btn" onclick="restartQuiz()">🔄 Tekrar Başla</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Murat, kumbarasına 6 lira daha atınca kumbarasında 15 lirası oldu. Başlangıçta Murat'ın kumbarasında kaç lirası vardı?",
+                options: ["8", "9", "10"],
+                correct: 1
+            },
+            {
+                question: "Efe'nin 17 misketi vardı. 8'ini kaybetti. Sonra 5 misket daha buldu. Efe'nin şimdi kaç misketi oldu?",
+                options: ["12", "13", "14"],
+                correct: 2
+            },
+            {
+                question: "Dolapta 12 tabak vardı. 2'si kırıldı. Sonra 4 tabak daha kondu. Dolapta şimdi kaç tabak var?",
+                options: ["14", "13", "15"],
+                correct: 0
+            },
+            {
+                question: "Bir çiftlikte 14 inek vardı. 4'ü satıldı. Sonra 3 inek daha alındı. Şimdi çiftlikte kaç inek var?",
+                options: ["11", "12", "13"],
+                correct: 2
+            },
+            {
+                question: "Zeynep'in 8 balonu vardı. 5'i patladı. Sonra 9 balon daha aldı. Zeynep'in şimdi kaç balonu var?",
+                options: ["12", "11", "13"],
+                correct: 0
+            },
+            {
+                question: "Parkta 15 çocuk vardı. 4 çocuk eve gitti. Sonra 2 çocuk daha geldi. Parkta şimdi kaç çocuk oldu?",
+                options: ["12", "13", "14"],
+                correct: 1
+            },
+            {
+                question: "Kerem'in 8 topu vardı. 2 topu kayboldu. Sonra 4 top daha aldı. Kerem'in şimdi kaç topu oldu?",
+                options: ["10", "9", "11"],
+                correct: 0
+            },
+            {
+                question: "Sınıfta 12 sıra vardı. 2'si çıkarıldı. Sonra 4 sıra daha eklendi. Sınıfta şimdi kaç sıra var?",
+                options: ["12", "13", "14"],
+                correct: 2
+            },
+            {
+                question: "Bahçede 16 tavşan vardı. 4'ü kaçtı. Sonra 7 tavşan daha geldi. Bahçede şimdi kaç tavşan var?",
+                options: ["18", "19", "20"],
+                correct: 1
+            },
+            {
+                question: "Kutuda 12 bisküvi vardı. 5 tanesi yenildi. Sonra 4 bisküvi daha kondu. Kutuda şimdi kaç bisküvi var?",
+                options: ["10", "11", "12"],
+                correct: 1
+            },
+            {
+                question: "Masada 19 elma vardı. 8'i yenildi. Sonra 5 elma daha geldi. Masada şimdi kaç elma var?",
+                options: ["16", "15", "17"],
+                correct: 0
+            },
+            {
+                question: "Çantada 16 kalem vardı. 7'si kırıldı. Sonra 5 kalem daha kondu. Çantada şimdi kaç kalem oldu?",
+                options: ["12", "13", "14"],
+                correct: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let lives = 4;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+
+        function displayQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option';
+                button.textContent = `${String.fromCharCode(65 + index)}) ${option}`;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            
+            // Disable all options
+            options.forEach(option => option.disabled = true);
+            
+            if (selectedIndex === question.correct) {
+                options[selectedIndex].classList.add('correct');
+                feedback.textContent = '🎉 Doğru! Tebrikler!';
+                feedback.className = 'feedback correct';
+                correctAnswers++;
+            } else {
+                options[selectedIndex].classList.add('wrong');
+                options[question.correct].classList.add('correct');
+                feedback.textContent = '❌ Yanlış! Doğru cevap: ' + question.options[question.correct];
+                feedback.className = 'feedback wrong';
+                wrongAnswers++;
+                loseLife();
+            }
+            
+            // Auto advance after 2 seconds
+            setTimeout(() => {
+                if (lives > 0 && currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    displayQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000);
+        }
+
+        function loseLife() {
+            lives--;
+            const hearts = document.querySelectorAll('.heart');
+            hearts[lives].classList.add('lost');
+            
+            if (lives === 0) {
+                setTimeout(() => {
+                    showResults();
+                }, 2000);
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-content').classList.add('hidden');
+            document.getElementById('result-container').classList.remove('hidden');
+            
+            const percentage = (correctAnswers / questions.length) * 100;
+            let stars = 0;
+            let message = '';
+            
+            if (percentage >= 80) {
+                stars = 3;
+                message = '🏆 Mükemmel! Harika bir performans!';
+            } else if (percentage >= 60) {
+                stars = 2;
+                message = '👏 İyi! Biraz daha çalışarak daha da iyileşebilirsin!';
+            } else {
+                stars = 1;
+                message = '💪 Çalışmaya devam et! Başarı yakında gelecek!';
+            }
+            
+            // Fill stars
+            const starElements = document.querySelectorAll('.star');
+            starElements.forEach((star, index) => {
+                if (index < stars) {
+                    setTimeout(() => {
+                        star.classList.add('filled');
+                    }, index * 300);
+                }
+            });
+            
+            document.getElementById('result-message').textContent = message;
+            document.getElementById('correct-count').textContent = correctAnswers;
+            document.getElementById('wrong-count').textContent = wrongAnswers;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            lives = 4;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            
+            // Reset hearts
+            const hearts = document.querySelectorAll('.heart');
+            hearts.forEach(heart => heart.classList.remove('lost'));
+            
+            // Reset stars
+            const stars = document.querySelectorAll('.star');
+            stars.forEach(star => star.classList.remove('filled'));
+            
+            document.getElementById('quiz-content').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+            
+            displayQuestion();
+        }
+
+        // Initialize quiz
+        displayQuestion();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96c36848160152f4',t:'MTc1NDcwMjE3OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
